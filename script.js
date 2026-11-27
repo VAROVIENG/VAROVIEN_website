@@ -805,8 +805,17 @@ if (pageScrollbarTrack && pageScrollbarLine) {
 
 if (!prefersReducedMotion && "IntersectionObserver" in window) {
   const revealTargets = document.querySelectorAll(
-    ".field-update-inner, .focus-heading, .metal-card, .closing-content, .presentation-heading, .presentation-outline",
+    ".field-update-inner, .focus-heading, .metal-card, .closing-content, .presentation-heading, .presentation-outline, .strip-item, .overview-copy, .overview-visual",
   );
+  revealTargets.forEach((target) => {
+    const siblings = Array.from(target.parentElement.children).filter((child) =>
+      child.matches(".strip-item, .metal-card"),
+    );
+    const index = siblings.indexOf(target);
+    if (index > 0) {
+      target.style.setProperty("--reveal-delay", `${index * 110}ms`);
+    }
+  });
   const revealObserver = new IntersectionObserver(
     (entries, observer) => {
       entries.forEach((entry) => {
@@ -823,6 +832,30 @@ if (!prefersReducedMotion && "IntersectionObserver" in window) {
     target.classList.add("motion-reveal");
     revealObserver.observe(target);
   });
+}
+
+if (!prefersReducedMotion) {
+  const progressBar = document.createElement("div");
+  progressBar.className = "scroll-progress";
+  progressBar.setAttribute("aria-hidden", "true");
+  document.body.prepend(progressBar);
+
+  let progressFrame = 0;
+  const updateProgress = () => {
+    progressFrame = 0;
+    const max = document.documentElement.scrollHeight - window.innerHeight;
+    const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
+    progressBar.style.transform = `scaleX(${ratio})`;
+  };
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!progressFrame) progressFrame = requestAnimationFrame(updateProgress);
+    },
+    { passive: true },
+  );
+  window.addEventListener("resize", updateProgress);
+  updateProgress();
 }
 
 if (heroPhotoTrigger) {
@@ -899,3 +932,179 @@ if ("serviceWorker" in navigator && window.location.protocol !== "file:") {
     });
   });
 }
+
+/* Cinematic motion layer */
+(() => {
+  if (prefersReducedMotion) return;
+  const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  const splitWords = (root) => {
+    let index = 0;
+    const walk = (node) => {
+      Array.from(node.childNodes).forEach((child) => {
+        if (child.nodeType === Node.TEXT_NODE) {
+          const fragment = document.createDocumentFragment();
+          child.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) {
+              fragment.append(document.createTextNode(" "));
+              return;
+            }
+            const outer = document.createElement("span");
+            outer.className = "word";
+            const inner = document.createElement("span");
+            inner.className = "word-inner";
+            inner.style.setProperty("--i", index++);
+            inner.textContent = part;
+            outer.append(inner);
+            fragment.append(outer);
+          });
+          child.replaceWith(fragment);
+        } else if (child.nodeType === Node.ELEMENT_NODE && child.tagName !== "BR") {
+          walk(child);
+        }
+      });
+    };
+    walk(root);
+  };
+
+  const headings = document.querySelectorAll(".hero h1, main h2");
+  headings.forEach((heading) => {
+    heading.setAttribute(
+      "aria-label",
+      Array.from(heading.childNodes)
+        .map((node) => (node.tagName === "BR" ? " " : node.textContent))
+        .join("")
+        .replace(/\s+/g, " ")
+        .trim(),
+    );
+    splitWords(heading);
+    heading.classList.add("split-heading");
+  });
+
+  const heroHeading = document.querySelector(".hero h1");
+  if (heroHeading) requestAnimationFrame(() => heroHeading.classList.add("is-inview"));
+
+  const watch = (selector, onEnter, options = { threshold: 0.2 }) => {
+    const targets = document.querySelectorAll(selector);
+    if (!targets.length || !("IntersectionObserver" in window)) {
+      targets.forEach(onEnter);
+      return;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          onEnter(entry.target);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, options);
+    targets.forEach((target) => observer.observe(target));
+  };
+
+  watch("main h2.split-heading", (el) => el.classList.add("is-inview"), {
+    threshold: 0.4,
+    rootMargin: "0px 0px -8% 0px",
+  });
+
+  const revealImages = new Map();
+  document.querySelectorAll(".overview-visual, .metal-photo-trigger").forEach((el) => {
+    el.classList.add("img-reveal");
+    revealImages.set(el.parentElement, el);
+  });
+  const imageObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        revealImages.get(entry.target).classList.add("is-revealed");
+        imageObserver.unobserve(entry.target);
+      });
+    },
+    { threshold: 0.2 },
+  );
+  revealImages.forEach((_, parent) => imageObserver.observe(parent));
+
+  Array.from(document.querySelectorAll("strong"))
+    .filter((el) => /^\d[\d.,]*\s*\S*$/.test(el.textContent.trim()) && /\d\.\d/.test(el.textContent))
+    .forEach((el) => {
+      const match = el.textContent.trim().match(/^([\d.,]+)(.*)$/);
+      if (!match) return;
+      const target = parseFloat(match[1].replace(/,/g, ""));
+      const decimals = (match[1].split(".")[1] || "").length;
+      const suffix = match[2];
+      const finalText = el.textContent;
+      el.textContent = `${(0).toFixed(decimals)}${suffix}`;
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (!entries[0].isIntersecting) return;
+          observer.disconnect();
+          const start = performance.now();
+          const duration = 2200;
+          const tick = (now) => {
+            const t = Math.min(1, (now - start) / duration);
+            const eased = 1 - Math.pow(2, -10 * t);
+            el.textContent = `${(target * eased).toFixed(decimals)}${suffix}`;
+            if (t < 1) requestAnimationFrame(tick);
+            else el.textContent = finalText;
+          };
+          requestAnimationFrame(tick);
+        },
+        { threshold: 0.6 },
+      );
+      observer.observe(el);
+    });
+
+  const hero = document.querySelector(".hero");
+  if (hero) {
+    let pointerX = 0;
+    let pointerY = 0;
+    let frame = 0;
+    const apply = () => {
+      frame = 0;
+      const rect = hero.getBoundingClientRect();
+      const progress = Math.min(1, Math.max(0, -rect.top / Math.max(1, rect.height)));
+      hero.style.setProperty("--sy", (progress * 100).toFixed(2));
+      hero.style.setProperty("--px", pointerX.toFixed(3));
+      hero.style.setProperty("--py", pointerY.toFixed(3));
+    };
+    const request = () => {
+      if (!frame) frame = requestAnimationFrame(apply);
+    };
+    window.addEventListener("scroll", request, { passive: true });
+    if (finePointer) {
+      hero.addEventListener("pointermove", (event) => {
+        const rect = hero.getBoundingClientRect();
+        pointerX = (event.clientX - rect.left) / rect.width - 0.5;
+        pointerY = (event.clientY - rect.top) / rect.height - 0.5;
+        request();
+      });
+    }
+    apply();
+  }
+
+  if (finePointer) {
+    document.querySelectorAll(".metal-card, .strip-item").forEach((card) => {
+      const glow = document.createElement("span");
+      glow.className = "card-glow";
+      glow.setAttribute("aria-hidden", "true");
+      card.prepend(glow);
+      card.addEventListener("pointermove", (event) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+        card.style.setProperty("--my", `${event.clientY - rect.top}px`);
+      });
+    });
+
+    document.querySelectorAll(".button").forEach((button) => {
+      button.addEventListener("pointermove", (event) => {
+        const rect = button.getBoundingClientRect();
+        const dx = (event.clientX - (rect.left + rect.width / 2)) * 0.25;
+        const dy = (event.clientY - (rect.top + rect.height / 2)) * 0.35;
+        button.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+      });
+      button.addEventListener("pointerleave", () => {
+        button.style.transform = "";
+      });
+    });
+  }
+})();
