@@ -1,143 +1,283 @@
-# VA ROVIENG CO.,LTD Website
+# Development Guide
 
-A modern, responsive website for VA ROVIENG CO.,LTD - A newly established company beginning its journey in copper and gold exploration.
+This guide will help you understand and modify the V.A ROVIENG website.
 
-## 🌐 Live Website
-
-Visit the website: [VA ROVIENG CO.,LTD](https://varovieng.github.io/VAROVIENG-website/)
-
-## 📋 Project Overview
-
-VA ROVIENG CO.,LTD is a newly established company focused on copper and gold exploration. This website showcases:
-
-- **Company Background**: Information about the company's beginning and mission
-- **Areas of Interest**: Details on copper and gold exploration
-- **Project Activities**: Photo galleries of drilling activities, machinery, and raw materials
-- **Our Approach**: Information about the company's exploration methodology
-- **Presentations**: Additional resources and presentations
-
-## ✨ Features
-
-- **Responsive Design**: Fully responsive website works on desktop, tablet, and mobile devices
-- **Modern UI/UX**: Clean and professional design with smooth interactions
-- **Photo Galleries**: Interactive carousels for viewing drilling activities, machinery, and materials
-- **Progressive Web App**: Service worker support for offline functionality
-- **Accessibility**: WCAG 2.1 AA compliant with proper semantic HTML
-- **Performance Optimized**: Fast loading with optimized images and efficient code
-- **Custom Scrollbar**: Interactive custom scrollbar for better navigation
-- **Modal Photo Viewer**: Full-screen photo viewing capability
-
-## 🛠 Technology Stack
-
-- **HTML5**: Semantic markup and structure
-- **CSS3**: Modern styling with CSS Grid and Flexbox
-- **JavaScript (Vanilla)**: Interactive features without external frameworks
-- **Bootstrap 5.3.9**: Responsive grid and utility classes
-- **Google Fonts**: Typography with DM Sans, DM Mono, and Playfair Display
-- **Service Worker**: PWA support for offline browsing
-
-## 📂 Project Structure
+## Project Structure
 
 ```
 va-rovieng-website/
-├── index.html              # Main landing page
+├── index.html              # Main homepage
 ├── presentations.html      # Presentations page
-├── script.js              # Main JavaScript functionality
-├── styles.css             # Main stylesheet
-├── service-worker.js      # Service worker for PWA
-├── manifest.webmanifest   # PWA manifest file
-├── images/                # Image assets
-│   ├── heroes/            # Hero section images
-│   ├── machinery/         # Equipment and machinery photos
-│   ├── drilling/          # Drilling activity photos
-│   ├── materials/         # Raw material samples
-│   └── icons/             # App icons
-└── vendor/                # Third-party libraries
-    └── bootstrap-5.3.9/   # Bootstrap CSS framework
+├── cooperation.html        # Cooperation information and supplied letterhead
+├── script.js              # All JavaScript functionality
+├── styles.css             # All CSS styling
+├── service-worker.js      # PWA service worker
+├── manifest.webmanifest   # Progressive Web App configuration
+├── images/                # All image assets
+│   ├── heroes/
+│   ├── machinery/
+│   ├── drilling/
+│   ├── materials/
+│   ├── icons/
+│   └── samples/
+└── vendor/
+    └── bootstrap-5.3.9/   # Bootstrap framework
 ```
 
-## 🚀 Getting Started
+## Key Features & How They Work
 
-### Prerequisites
+### 1. Hero Slide Show
+- Location: `index.html` - `.hero` section
+- Functionality: `script.js` - `showSlide()` function
+- Features:
+  - Auto-rotates every 5 seconds
+  - Manual navigation with buttons
+  - Click to view full-size photo
+  - Respects `prefers-reduced-motion` setting
 
-- A modern web browser (Chrome, Firefox, Safari, Edge)
-- A local web server (for development)
+### 2. Photo Carousels (Field Carousels)
+- Multiple carousels throughout the page
+- Swipe/drag to navigate on touch devices
+- Keyboard arrow keys support
+- Auto-play pauses while a carousel is hovered or focused, or while the photo viewer is open
+- Engineer profile carousels include previous/next buttons and a page counter
+- Smooth scrolling behavior
 
-### Installation
+### 3. Photo Viewer Modal
+- Full-screen photo viewing
+- Click on any photo to view larger
+- Use the zoom buttons, wheel, or pinch to zoom and drag to pan
+- Use the arrow buttons or keyboard arrows to browse images in the same carousel, hero slideshow, or certificates section; standalone images open on their own
+- Close with ESC key or click outside
+- Maintains accessibility features
 
-1. Clone the repository:
-```bash
-git clone https://github.com/Austin2709/va-rovieng-website.git
-cd va-rovieng-website
+### 4. Custom Scrollbar
+- Location: `.page-scrollbar` element
+- Shows page position visually
+- Clickable and draggable
+- Keyboard accessible
+- Keyboard shortcuts:
+  - Arrow Up/Down: Small scroll
+  - Page Up/Down: Large scroll
+  - Home: Top of page
+  - End: Bottom of page
+
+### 5. Mobile Menu
+- Hamburger menu on screens up to 1400px wide
+- Shows its current action when hovered or keyboard-focused
+- Click toggles menu open/close
+- ESC key closes menu
+- Auto-closes when navigating
+- Accessible with ARIA attributes
+
+### 6. Service Worker (PWA)
+- Enables offline functionality
+- Caches assets for faster loading
+- Automatically registers on page load
+- Remove/update in `service-worker.js`
+
+## Modifying Content
+
+### Change Hero Images
+1. Open `index.html`
+2. Find `.hero-slide` elements around line 90-110
+3. Update `src` attributes to point to your images
+4. Update `data-caption` for photo captions
+
+```html
+<img
+  class="hero-slide is-active"
+  src="images/your-image.png"
+  alt=""
+  data-caption="Your caption"
+/>
 ```
 
-2. Start a local development server:
-```bash
-# Using Python 3
-python -m http.server 8000
+### Update Navigation Links
+1. Open `index.html`
+2. Find `<nav class="primary-nav">` (around line 70)
+3. Update href attributes to match your sections
 
-# Or using Node.js (http-server)
-npx http-server
+### Modify Colors & Styling
+1. Open `styles.css`
+2. Look for CSS variables at the top:
+   - `--color-primary`: Main brand color
+   - `--color-text`: Text color
+   - `--color-background`: Background color
+3. Update values as needed
+4. Use browser dev tools to preview changes
 
-# Or using PHP
-php -S localhost:8000
+### Add New Sections
+1. Add HTML in `index.html`
+2. Add CSS styling in `styles.css`
+3. Add JavaScript functionality in `script.js` if needed
+4. Test on mobile and desktop
+5. Verify accessibility
+
+## CSS Classes & Utilities
+
+### Component Classes
+- `.hero` - Hero section wrapper
+- `.field-carousel` - Carousel container
+- `.field-carousel-frame` - Scrollable carousel
+- `.field-carousel-slide` - Individual carousel item
+- `.photo-dialog` - Photo viewer modal
+- `.page-scrollbar` - Custom scrollbar
+
+### State Classes
+- `.is-active` - Active/visible state
+- `.is-open` - Menu open state
+- `.is-dragging` - Dragging state
+- `.is-visible` - Visibility animation state
+- `.motion-reveal` - Animation class for reveal effect
+
+### Bootstrap Classes
+Bootstrap 5.3.9 utilities are available:
+- Grid: `.container`, `.row`, `.col-*`
+- Spacing: `.m-*`, `.p-*`
+- Text: `.text-center`, `.text-muted`
+- Display: `.d-flex`, `.d-none`, `.d-block`
+
+## JavaScript Events
+
+### Custom Events Handled
+```javascript
+// Menu toggle
+menuToggle.addEventListener('click', ...)
+
+// Photo viewer
+heroPhotoTrigger.addEventListener('click', ...)
+photoDialog.addEventListener('click', ...)
+photoDialogClose.addEventListener('click', ...)
+
+// Carousel navigation
+frame.addEventListener('scroll', ...)
+frame.addEventListener('keydown', ...)
+frame.addEventListener('pointerdown', ...)
+
+// Scrollbar interactions
+pageScrollbarTrack.addEventListener('pointerdown', ...)
+pageScrollbarTrack.addEventListener('keydown', ...)
+
+// Window events
+window.addEventListener('resize', ...)
+window.addEventListener('scroll', ...)
+document.addEventListener('keydown', ...)
 ```
 
-3. Open your browser and navigate to `http://localhost:8000`
+## Accessibility Features
 
-## 📱 Browser Support
-
-- Chrome (latest)
-- Firefox (latest)
-- Safari (latest)
-- Edge (latest)
-- Mobile browsers (iOS Safari, Chrome Mobile)
-
-## 🎨 Customization
-
-### Colors
-Main colors are defined in `styles.css`. Key color variables:
-- Gold/Brand: `#b39c1e`
-- Text: `#1a1a1a`
-- Backgrounds: `#ffffff`, `#f5f5f5`
-
-### Fonts
-- Headings: Playfair Display
-- Body: DM Sans
-- Code/Numbers: DM Mono
-
-### Images
-Replace images in the `images/` directory while maintaining the same filenames.
-
-## ♿ Accessibility
-
-The website follows WCAG 2.1 AA standards:
-- Semantic HTML markup
+- Semantic HTML structure
 - ARIA labels and roles
 - Keyboard navigation support
 - Color contrast compliance
 - Screen reader friendly
+- Focus management
+- `prefers-reduced-motion` support
 
-## 🔒 Security
+To verify accessibility:
+1. Use browser dev tools
+2. Use Lighthouse audits
+3. Test with keyboard navigation
+4. Test with screen readers (NVDA, JAWS)
 
-- No external dependencies for critical functionality
-- Content Security Policy ready
-- Secure image loading
-- Service worker validation
+## Performance Tips
 
-## 📄 License
+1. **Image Optimization**:
+   - Use modern formats (WebP)
+   - Compress images before uploading
+   - Use appropriate image sizes
 
-This project is proprietary. All rights reserved to VA ROVIENG CO.,LTD.
+2. **Code Splitting**:
+   - Keep separate files organized
+   - Remove unused code
+   - Minify for production
 
+3. **Caching**:
+   - Service worker caches static assets
+   - Update cache version if changing files
+   - Test offline functionality
 
-## 📞 Contact
+## Testing Checklist
 
-For inquiries about VA ROVIENG CO.,LTD, please visit the website.
+- [ ] Pages load without errors
+- [ ] All links work (internal and external)
+- [ ] Images display properly
+- [ ] Carousels navigate smoothly
+- [ ] Photos open in modal viewer
+- [ ] Mobile menu functions correctly
+- [ ] Keyboard navigation works
+- [ ] Mobile responsive design
+- [ ] Tablet view looks good
+- [ ] Desktop view optimal
+- [ ] Service worker registers
+- [ ] Offline mode works (with PWA)
 
-## 🐛 Issues & Feedback
+## Browser DevTools Tips
 
-If you encounter any issues or have suggestions for improvement, please create an issue in the repository.
+1. **Mobile Testing**:
+   - F12 → Device Toolbar
+   - Test on various screen sizes
+
+2. **Console Errors**:
+   - F12 → Console tab
+   - Fix any red error messages
+
+3. **Performance**:
+   - F12 → Performance tab
+   - Record and analyze loading
+
+4. **Accessibility**:
+   - F12 → Lighthouse
+   - Run audit for accessibility
+
+## Deployment Options
+
+1. **GitHub Pages** (Recommended for GitHub repos):
+   - Free hosting
+   - Built-in with GitHub
+   - Automatic deployment
+
+2. **Netlify**:
+   - Easy setup
+   - Continuous deployment
+   - Custom domain support
+
+3. **Traditional Hosting**:
+   - Upload files via FTP
+   - Use hosting provider's tools
+   - Manual updates
+
+## Common Issues & Solutions
+
+### Images not loading
+- Check file paths are relative
+- Ensure image files exist in images/ folder
+- Use correct case (Linux servers are case-sensitive)
+
+### JavaScript errors in console
+- Check browser console (F12)
+- Verify all elements exist in HTML
+- Check for missing script references
+
+### Styling issues
+- Clear browser cache (Ctrl+Shift+Delete)
+- Check for conflicting CSS
+- Use browser dev tools to inspect
+
+### Mobile menu not working
+- Check viewport meta tag exists
+- Verify screen width breakpoint
+- Test in actual mobile device
+
+## Getting Help
+
+- Check existing comments in code
+- Review GitHub issues
+- Search Stack Overflow
+- Consult MDN Web Docs
+- Post in GitHub Discussions
 
 ---
 
-**Last Updated**: November 15, 2026
+Happy developing! 🚀
