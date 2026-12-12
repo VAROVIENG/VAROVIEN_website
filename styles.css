@@ -1597,6 +1597,41 @@ h2 em {
   text-underline-offset: 0.2em;
 }
 
+.cooperation-video {
+  width: min(100%, 64rem);
+  margin: 0;
+}
+
+.cooperation-media {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.6fr);
+  align-items: center;
+  gap: clamp(1.25rem, 3vw, 2rem);
+}
+
+.cooperation-video img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 0.5rem;
+}
+
+.cooperation-video video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 464 / 848;
+  border-radius: 0.5rem;
+  background: #121212;
+  object-fit: contain;
+}
+
+.cooperation-video figcaption {
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
 @media (max-width: 700px) {
   .cooperation-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -1604,6 +1639,14 @@ h2 em {
 
   .cooperation-document {
     max-width: 22rem;
+  }
+
+  .cooperation-media {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cooperation-video video {
+    width: min(100%, 22rem);
   }
 }
 
