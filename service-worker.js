@@ -1,4 +1,4 @@
-const CACHE_NAME = "va-rovieng-v200";
+const CACHE_NAME = "va-rovieng-v203";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -10,6 +10,7 @@ const APP_SHELL = [
   "./images/scientific-researcher-01.png",
   "./images/scientific-researcher-02.png",
   "./images/mulia-sukses-makmur-letterhead.png",
+  "./images/cooperation-activity-poster.png",
   "./styles.css",
   "./script.js",
   "./vendor/bootstrap-5.3.9/bootstrap.min.css",
