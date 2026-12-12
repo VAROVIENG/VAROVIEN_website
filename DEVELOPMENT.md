@@ -1,6 +1,6 @@
 # Development Guide
 
-This guide will help you understand and modify the VA ROVIENG website.
+This guide will help you understand and modify the V.A ROVIENG website.
 
 ## Project Structure
 
@@ -8,6 +8,7 @@ This guide will help you understand and modify the VA ROVIENG website.
 va-rovieng-website/
 ├── index.html              # Main homepage
 ├── presentations.html      # Presentations page
+├── cooperation.html        # Cooperation information and supplied letterhead
 ├── script.js              # All JavaScript functionality
 ├── styles.css             # All CSS styling
 ├── service-worker.js      # PWA service worker
@@ -38,7 +39,8 @@ va-rovieng-website/
 - Multiple carousels throughout the page
 - Swipe/drag to navigate on touch devices
 - Keyboard arrow keys support
-- Auto-play with pause/resume controls
+- Auto-play pauses while a carousel is hovered or focused, or while the photo viewer is open
+- Engineer profile carousels include previous/next buttons and a page counter
 - Smooth scrolling behavior
 
 ### 3. Photo Viewer Modal
@@ -61,7 +63,8 @@ va-rovieng-website/
   - End: Bottom of page
 
 ### 5. Mobile Menu
-- Hamburger menu on smaller screens (< 901px)
+- Hamburger menu on screens up to 1400px wide
+- Shows its current action when hovered or keyboard-focused
 - Click toggles menu open/close
 - ESC key closes menu
 - Auto-closes when navigating
@@ -71,6 +74,7 @@ va-rovieng-website/
 - Enables offline functionality
 - Caches assets for faster loading
 - Automatically registers on page load
+- The Cooperation video is streamed and is not included in the offline cache
 - Remove/update in `service-worker.js`
 
 ## Modifying Content
