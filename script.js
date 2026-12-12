@@ -87,35 +87,102 @@ if (pageTransitionOverlay && !prefersReducedMotion) {
   });
 }
 
-function setMenuOpen(isOpen) {
+let menuOpenedByHover = false;
+let menuHoverOpenTimer;
+let menuHoverCloseTimer;
+
+function setMenuOpen(isOpen, openedByHover = false) {
   if (!menuToggle || !primaryNav) {
     return;
   }
 
+  clearTimeout(menuHoverOpenTimer);
+  clearTimeout(menuHoverCloseTimer);
+  menuOpenedByHover = isOpen && openedByHover;
   menuToggle.setAttribute("aria-expanded", String(isOpen));
   menuToggle.setAttribute(
     "aria-label",
-    isOpen ? "Close navigation menu" : "Open navigation menu",
+    menuOpenedByHover ? "Keep navigation menu open" : isOpen ? "Close navigation menu" : "Open navigation menu",
   );
+  menuToggle.toggleAttribute("data-hover-open", menuOpenedByHover);
   primaryNav.classList.toggle("is-open", isOpen);
-  document.body.classList.toggle("menu-open", isOpen);
+  document.body.classList.toggle("menu-open", isOpen && !menuOpenedByHover);
 }
 
 if (menuToggle) {
   menuToggle.addEventListener("click", () => {
+    clearTimeout(menuHoverOpenTimer);
     const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
-    setMenuOpen(!isOpen);
+    setMenuOpen(menuOpenedByHover || !isOpen);
+  });
+}
+
+const siteHeader = document.querySelector(".site-header");
+if (menuToggle && primaryNav && siteHeader) {
+  const scheduleHoverClose = (event) => {
+    if (event.pointerType === "touch" || !menuOpenedByHover) {
+      return;
+    }
+
+    clearTimeout(menuHoverCloseTimer);
+    menuHoverCloseTimer = setTimeout(() => {
+      if (!primaryNav.contains(document.activeElement) && !menuToggle.matches(":focus-visible")) {
+        setMenuOpen(false);
+      }
+    }, 300);
+  };
+
+  menuToggle.addEventListener("pointerenter", (event) => {
+    clearTimeout(menuHoverCloseTimer);
+    if (
+      event.pointerType === "touch" ||
+      !window.matchMedia("(hover: hover) and (max-width: 1400px)").matches ||
+      menuToggle.getAttribute("aria-expanded") === "true"
+    ) {
+      return;
+    }
+
+    menuHoverOpenTimer = setTimeout(() => {
+      setMenuOpen(true, true);
+    }, 150);
+  });
+
+  menuToggle.addEventListener("pointerleave", (event) => {
+    clearTimeout(menuHoverOpenTimer);
+    scheduleHoverClose(event);
+  });
+
+  primaryNav.addEventListener("pointerenter", () => {
+    clearTimeout(menuHoverCloseTimer);
+  });
+  primaryNav.addEventListener("pointerleave", scheduleHoverClose);
+
+  siteHeader.addEventListener("focusout", (event) => {
+    if (
+      menuOpenedByHover &&
+      !siteHeader.contains(event.relatedTarget) &&
+      !menuToggle.matches(":hover") &&
+      !primaryNav.matches(":hover")
+    ) {
+      setMenuOpen(false);
+    }
+  });
+
+  document.addEventListener("pointerdown", (event) => {
+    if (menuToggle.getAttribute("aria-expanded") === "true" && !siteHeader.contains(event.target)) {
+      setMenuOpen(false);
+    }
   });
 }
 
 window.addEventListener("resize", () => {
-  if (
-    window.matchMedia("(min-width: 1401px)").matches &&
-    menuToggle?.getAttribute("aria-expanded") === "true"
-  ) {
-    setMenuOpen(false);
-    if (document.activeElement === menuToggle) {
-      primaryNav?.querySelector("a")?.focus();
+  if (window.matchMedia("(min-width: 1401px)").matches) {
+    clearTimeout(menuHoverOpenTimer);
+    if (menuToggle?.getAttribute("aria-expanded") === "true") {
+      setMenuOpen(false);
+      if (document.activeElement === menuToggle) {
+        primaryNav?.querySelector("a")?.focus();
+      }
     }
   }
 });
@@ -163,7 +230,7 @@ function getPagePhotos(pageDocument, baseUrl) {
     let caption;
     if (element.matches(".brand-logo-trigger")) {
       source = element.querySelector(".brand-logo")?.getAttribute("src");
-      caption = "VA ROVIENG CO.,LTD logo";
+      caption = "V.A ROVIENG CO.,LTD logo";
     } else if (element.matches(".project-map-trigger")) {
       const map = element.querySelector(".project-map");
       source = map?.getAttribute("src");
@@ -519,6 +586,8 @@ fieldCarousels.forEach((carousel) => {
   const frame = carousel.querySelector(".field-carousel-frame");
   const slides = Array.from(carousel.querySelectorAll(".field-carousel-slide"));
   const counter = carousel.querySelector(".field-carousel-counter");
+  const previousButton = carousel.querySelector(".field-carousel-previous");
+  const nextButton = carousel.querySelector(".field-carousel-next");
   const paginationButtons = Array.from(
     carousel.querySelectorAll(".field-carousel-pagination button"),
   );
@@ -553,12 +622,12 @@ fieldCarousels.forEach((carousel) => {
   const shouldPauseAutoplay = () => {
     const bounds = carousel.getBoundingClientRect();
     const otherElementFocused = carousel.contains(document.activeElement);
-    const mouseHoveringFrame =
-      window.matchMedia("(hover: hover)").matches && frame.matches(":hover");
+    const mouseHoveringCarousel =
+      window.matchMedia("(hover: hover)").matches && carousel.matches(":hover");
 
     return (
       isInteracting ||
-      mouseHoveringFrame ||
+      mouseHoveringCarousel ||
       otherElementFocused ||
       document.hidden ||
       photoDialog?.open === true ||
@@ -590,13 +659,21 @@ fieldCarousels.forEach((carousel) => {
     updateCounterAnnouncement();
   };
 
-  paginationButtons.forEach((button, index) => {
-    button.addEventListener("click", () => {
-      frame.scrollTo({
-        left: index * frame.clientWidth,
-        behavior: prefersReducedMotion ? "auto" : "smooth",
-      });
+  const goToSlide = (index) => {
+    frame.scrollTo({
+      left: index * frame.clientWidth,
+      behavior: prefersReducedMotion ? "auto" : "smooth",
     });
+  };
+
+  previousButton?.addEventListener("click", () => {
+    goToSlide((activeIndex - 1 + slides.length) % slides.length);
+  });
+  nextButton?.addEventListener("click", () => {
+    goToSlide((activeIndex + 1) % slides.length);
+  });
+  paginationButtons.forEach((button, index) => {
+    button.addEventListener("click", () => goToSlide(index));
   });
 
   carousel.addEventListener("focusin", updateCounterAnnouncement);
@@ -661,10 +738,7 @@ fieldCarousels.forEach((carousel) => {
       0,
       Math.min(activeIndex + direction, slides.length - 1),
     );
-    frame.scrollTo({
-      left: nextIndex * frame.clientWidth,
-      behavior: prefersReducedMotion ? "auto" : "smooth",
-    });
+    goToSlide(nextIndex);
   });
 
   frame.addEventListener("pointerdown", (event) => {
@@ -742,6 +816,7 @@ if (pageScrollbarTrack && pageScrollbarLine) {
 
     isDraggingScrollbar = true;
     pageScrollbarTrack.classList.add("is-dragging");
+    pageScrollbarTrack.classList.add("is-pointer-focused");
     pageScrollbarTrack.setPointerCapture(event.pointerId);
     pageScrollbarTrack.focus({ preventScroll: true });
     scrollToPagePosition(event.clientY);
@@ -761,7 +836,11 @@ if (pageScrollbarTrack && pageScrollbarLine) {
 
   pageScrollbarTrack.addEventListener("pointerup", stopScrollbarDrag);
   pageScrollbarTrack.addEventListener("pointercancel", stopScrollbarDrag);
+  pageScrollbarTrack.addEventListener("blur", () => {
+    pageScrollbarTrack.classList.remove("is-pointer-focused");
+  });
   pageScrollbarTrack.addEventListener("keydown", (event) => {
+    pageScrollbarTrack.classList.remove("is-pointer-focused");
     const currentScroll = window.scrollY;
     const maximumScroll = getMaximumPageScroll();
     const arrowStep = Math.max(40, window.innerHeight * 0.1);
@@ -889,7 +968,7 @@ document.querySelectorAll(".brand-logo-trigger").forEach((trigger) => {
   trigger.addEventListener("click", () => {
     const logo = trigger.querySelector(".brand-logo");
     if (logo) {
-      openPhotoViewer(logo.src, "VA ROVIENG CO.,LTD logo");
+      openPhotoViewer(logo.src, "V.A ROVIENG CO.,LTD logo");
     }
   });
 });
