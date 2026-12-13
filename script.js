@@ -20,7 +20,7 @@ const photoZoomIn = photoDialog?.querySelector(".photo-zoom-in");
 const photoPrevious = photoDialog?.querySelector(".photo-previous");
 const photoNext = photoDialog?.querySelector(".photo-next");
 const photoNavigationStatus = photoDialog?.querySelector(".photo-navigation-status");
-const projectMapTrigger = document.querySelector(".project-map-trigger");
+const projectMapTriggers = document.querySelectorAll(".project-map-trigger");
 const pageTransitionOverlay = document.querySelector(".page-transition-overlay");
 const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let activeSlideIndex = 0;
@@ -561,7 +561,7 @@ function scrollToPagePosition(clientY) {
   }
 
   const progress = Math.max(0, Math.min(1, (clientY - lineBounds.top) / lineBounds.height));
-  window.scrollTo({ top: progress * getMaximumPageScroll(), behavior: "auto" });
+  window.scrollTo({ top: progress * getMaximumPageScroll(), behavior: "instant" });
 }
 
 function showSlide(index) {
@@ -795,7 +795,7 @@ fieldCarousels.forEach((carousel) => {
 });
 
 if (pageScrollbarTrack && pageScrollbarLine) {
-  let isDraggingScrollbar = false;
+  let scrollbarPointerId = null;
   let pendingPageScrollbarFrame = null;
 
   const schedulePageScrollbarUpdate = () => {
@@ -810,11 +810,11 @@ if (pageScrollbarTrack && pageScrollbarLine) {
   };
 
   pageScrollbarTrack.addEventListener("pointerdown", (event) => {
-    if (event.pointerType === "mouse" && event.button !== 0) {
+    if (scrollbarPointerId !== null || !event.isPrimary || (event.pointerType === "mouse" && event.button !== 0)) {
       return;
     }
 
-    isDraggingScrollbar = true;
+    scrollbarPointerId = event.pointerId;
     pageScrollbarTrack.classList.add("is-dragging");
     pageScrollbarTrack.classList.add("is-pointer-focused");
     pageScrollbarTrack.setPointerCapture(event.pointerId);
@@ -824,18 +824,23 @@ if (pageScrollbarTrack && pageScrollbarLine) {
   });
 
   pageScrollbarTrack.addEventListener("pointermove", (event) => {
-    if (isDraggingScrollbar) {
+    if (event.pointerId === scrollbarPointerId) {
       scrollToPagePosition(event.clientY);
     }
   });
 
-  const stopScrollbarDrag = () => {
-    isDraggingScrollbar = false;
+  const stopScrollbarDrag = (event) => {
+    if (event.pointerId !== scrollbarPointerId) {
+      return;
+    }
+
+    scrollbarPointerId = null;
     pageScrollbarTrack.classList.remove("is-dragging");
   };
 
   pageScrollbarTrack.addEventListener("pointerup", stopScrollbarDrag);
   pageScrollbarTrack.addEventListener("pointercancel", stopScrollbarDrag);
+  pageScrollbarTrack.addEventListener("lostpointercapture", stopScrollbarDrag);
   pageScrollbarTrack.addEventListener("blur", () => {
     pageScrollbarTrack.classList.remove("is-pointer-focused");
   });
@@ -913,30 +918,6 @@ if (!prefersReducedMotion && "IntersectionObserver" in window) {
   });
 }
 
-if (!prefersReducedMotion) {
-  const progressBar = document.createElement("div");
-  progressBar.className = "scroll-progress";
-  progressBar.setAttribute("aria-hidden", "true");
-  document.body.prepend(progressBar);
-
-  let progressFrame = 0;
-  const updateProgress = () => {
-    progressFrame = 0;
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    const ratio = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-    progressBar.style.transform = `scaleX(${ratio})`;
-  };
-  window.addEventListener(
-    "scroll",
-    () => {
-      if (!progressFrame) progressFrame = requestAnimationFrame(updateProgress);
-    },
-    { passive: true },
-  );
-  window.addEventListener("resize", updateProgress);
-  updateProgress();
-}
-
 if (heroPhotoTrigger) {
   heroPhotoTrigger.addEventListener("click", () => {
     const activeSlide = heroSlides[activeSlideIndex];
@@ -973,11 +954,13 @@ document.querySelectorAll(".brand-logo-trigger").forEach((trigger) => {
   });
 });
 
-projectMapTrigger?.addEventListener("click", () => {
-  const map = projectMapTrigger.querySelector(".project-map");
-  if (map) {
-    openPhotoViewer(map.currentSrc || map.src, map.alt);
-  }
+projectMapTriggers.forEach((trigger) => {
+  trigger.addEventListener("click", () => {
+    const map = trigger.querySelector(".project-map");
+    if (map) {
+      openPhotoViewer(map.currentSrc || map.src, map.alt);
+    }
+  });
 });
 
 if (photoDialogClose && photoDialog) {
