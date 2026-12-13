@@ -54,7 +54,7 @@ va-rovieng-website/
 ### 4. Custom Scrollbar
 - Location: `.page-scrollbar` element
 - Shows page position visually
-- Clickable and draggable
+- Tap or drag the track on touch devices; click or drag with a mouse
 - Keyboard accessible
 - Keyboard shortcuts:
   - Arrow Up/Down: Small scroll
