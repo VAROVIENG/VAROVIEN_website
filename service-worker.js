@@ -1,4 +1,4 @@
-const CACHE_NAME = "va-rovieng-v203";
+const CACHE_NAME = "va-rovieng-v205";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -18,6 +18,7 @@ const APP_SHELL = [
   "./vendor/bootstrap-5.3.9/LICENSE",
   "./manifest.webmanifest",
   "./images/va-rovieng-logo-cropped.png",
+  "./images/project-area-map-coordinates.png",
   "./images/project-area-map-document.png",
   "./images/drilling-activities-01.png",
   "./images/drilling-activities-02.png",
