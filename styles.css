@@ -471,6 +471,13 @@ button {
   background: var(--ink);
 }
 
+.hero-content {
+  max-width: 47rem;
+  padding: clamp(1.5rem, 3vw, 3rem);
+  border-left: 1px solid rgba(255, 226, 151, 0.58);
+  backdrop-filter: blur(2px);
+}
+
 .hero-slides {
   position: absolute;
   z-index: 0;
@@ -504,6 +511,26 @@ button {
   font-size: 0.68rem;
   letter-spacing: 0.04em;
   backdrop-filter: blur(8px);
+  transition: transform 200ms ease, background-color 200ms ease;
+}
+
+@media (hover: hover) {
+  .photo-viewer-hint:hover {
+    transform: translateY(-3px) scale(1.08);
+    background-color: rgba(23, 28, 23, 0.8);
+  }
+}
+
+.hero-photo-trigger:focus-visible .photo-viewer-hint {
+  transform: translateY(-3px) scale(1.08);
+  background-color: rgba(23, 28, 23, 0.8);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-viewer-hint:hover,
+  .hero-photo-trigger:focus-visible .photo-viewer-hint {
+    transform: none;
+  }
 }
 
 .hero-slide {
@@ -874,7 +901,10 @@ h2 em {
   border-radius: 999px;
   background: rgba(23, 28, 23, 0.64);
   color: #fffdf7;
-  font-size: 0.73rem;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
   animation: hero-enter 680ms 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
@@ -1119,6 +1149,41 @@ h2 em {
   font-weight: 600;
 }
 
+.land-records {
+  padding-block: 2rem 4rem;
+  border-top: 1px solid var(--line);
+}
+
+.land-records .land-records-carousel {
+  width: min(100%, 56rem);
+}
+
+#overview {
+  padding-bottom: 3rem;
+}
+
+.land-records-heading {
+  max-width: 46rem;
+  margin-bottom: 2rem;
+}
+
+.land-records-heading h2 {
+  margin: 0.5rem 0 0.75rem;
+  color: var(--paper);
+  font-family: var(--serif);
+  font-size: clamp(2rem, 4vw, 3rem);
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.land-records-heading p {
+  max-width: 40rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.7;
+}
+
 .focus-section {
   position: relative;
   overflow: hidden;
@@ -1128,20 +1193,44 @@ h2 em {
 }
 
 .focus-section--gold {
-  border-top: 1px solid rgba(36, 87, 197, 0.18);
+  border-top: 1px solid rgba(140, 108, 0, 0.18);
   background: var(--panel);
 }
 
 .focus-section::before {
   position: absolute;
-  top: -9rem;
-  right: -9rem;
-  width: 33rem;
+  top: -8rem;
+  right: -7rem;
+  width: 31rem;
   aspect-ratio: 1;
-  border: 1px solid var(--blue);
-  border-radius: 50%;
-  box-shadow: 0 0 0 3rem rgba(36, 87, 197, 0.035), 0 0 0 6rem rgba(36, 87, 197, 0.02);
+  border-radius: 38% 62% 54% 46% / 48% 38% 62% 52%;
+  background:
+    repeating-radial-gradient(
+      ellipse at 85% 15%,
+      transparent 0,
+      transparent 1.55rem,
+      rgba(140, 108, 0, 0.11) 1.62rem,
+      rgba(140, 108, 0, 0.11) 1.68rem,
+      transparent 1.75rem,
+      transparent 2.55rem
+    );
+  opacity: 0.9;
   content: "";
+}
+
+.focus-section--gold::before {
+  right: auto;
+  left: -9rem;
+  background:
+    repeating-radial-gradient(
+      ellipse at 15% 15%,
+      transparent 0,
+      transparent 1.55rem,
+      rgba(140, 108, 0, 0.11) 1.62rem,
+      rgba(140, 108, 0, 0.11) 1.68rem,
+      transparent 1.75rem,
+      transparent 2.55rem
+    );
 }
 
 .focus-heading {
@@ -1303,20 +1392,35 @@ h2 em {
 }
 
 .field-update-copy h2 {
-  margin: 0.65rem 0 1rem;
-  font-family: var(--serif);
-  font-size: clamp(2.4rem, 4.2vw, 4.15rem);
-  font-weight: 500;
-  letter-spacing: -0.035em;
-  line-height: 1.15;
+  max-width: 18ch;
+  margin: 0.75rem 0 1.1rem;
+  font-family: var(--sans);
+  font-size: clamp(2.15rem, 3.5vw, 3.35rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.05;
 }
 
 .field-update-copy p {
-  max-width: 28rem;
+  max-width: 34rem;
   margin-bottom: 0;
   color: var(--muted);
-  font-size: 0.9rem;
-  line-height: 1.85;
+  font-size: clamp(0.9rem, 1.1vw, 1rem);
+  line-height: 1.75;
+}
+
+.field-update-copy .eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  color: var(--gold-text);
+}
+
+.field-update-copy .eyebrow::before {
+  width: 1.8rem;
+  height: 1px;
+  background: var(--gold);
+  content: "";
 }
 
 .field-update-copy--below {
@@ -1433,11 +1537,11 @@ h2 em {
 .field-carousel-status {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-end;
   gap: 0.75rem;
   width: fit-content;
   max-width: 100%;
-  margin: 0.65rem auto 0;
+  margin: 0.75rem 0.75rem 0.75rem auto;
 }
 
 .field-carousel-counter {
@@ -2657,7 +2761,7 @@ h2 em {
 
   .hero-caption {
     max-width: 80%;
-    font-size: 0.65rem;
+    font-size: 0.75rem;
   }
 
   .project-strip {
